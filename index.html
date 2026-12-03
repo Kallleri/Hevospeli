@@ -39,7 +39,7 @@ body { font: 600 15px/1.3 var(--body); touch-action: none; user-select: none; -w
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
   padding-block: max(12px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
 #ui > * { pointer-events: none; }
-#ui button { pointer-events: auto; }
+#ui button, #ui #look { pointer-events: auto; }
 .row { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; }
 .chip { background: var(--glass); border: 1px solid var(--glass-line); border-radius: 12px; padding: 5px 11px 6px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); min-width: 62px; }
@@ -69,6 +69,10 @@ body { font: 600 15px/1.3 var(--body); touch-action: none; user-select: none; -w
 #toast { position: absolute; left: 50%; top: 24%; transform: translate(-50%, 0); font: 700 28px var(--display); text-shadow: 0 2px 14px rgba(0, 0, 0, .6); opacity: 0; transition: opacity .25s, transform .25s; text-align: center; padding: 0 12px; }
 #toast.show { opacity: 1; transform: translate(-50%, -8px); }
 #toast.bad { color: var(--bad); } #toast.good { color: var(--good); }
+#look { position: absolute; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(max(22px, env(safe-area-inset-bottom, 0px)) + 112px); width: 170px; height: 150px; margin-right: 0; touch-action: none; background: transparent; }
+.nameinp { width: 100%; box-sizing: border-box; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.28); border-radius: 10px; color: var(--text); font: 700 15px var(--body); padding: 8px 10px; }
+.nameinp:focus { outline: 2px solid var(--hay); outline-offset: 1px; }
+.pers { font-size: 12.5px; font-weight: 500; opacity: .85; margin: 4px 0 0; line-height: 1.3; }
 .overlay { position: fixed; inset: 0; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); box-sizing: border-box; background: rgba(10, 18, 8, .38); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); z-index: 5; overflow: auto; touch-action: auto; }
 .overlay[hidden] { display: none; }
 .card { width: min(100%, 460px); background: rgba(14, 24, 12, .72); border: 1px solid var(--glass-line); border-radius: 18px; padding: 22px 22px 20px; box-shadow: 0 18px 60px rgba(0, 0, 0, .4); }
@@ -128,6 +132,7 @@ body { font: 600 15px/1.3 var(--body); touch-action: none; user-select: none; -w
   <div id="rot">Vaaka-asento sopii parhaiten</div>
   <div id="gait"><div class="name" id="gname">Seis</div><div class="kmh" id="kmh">0 km/h</div><div class="bars" id="gbars"><i></i><i></i><i></i><i></i><i></i></div></div>
   <div id="stick"><div class="tick up">Vauhti +</div><div class="tick dn">Vauhti −</div><div class="knob" id="knob"></div></div>
+  <div id="look" aria-hidden="true"></div>
   <button id="jumpbtn" type="button" aria-label="Hyppää"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18c4 0 5-10 8-10s4 10 8 10"/></svg>HYPPY</button>
 </div>
 
@@ -138,11 +143,13 @@ body { font: 600 15px/1.3 var(--body); touch-action: none; user-select: none; -w
     <ul>
       <li><span>Vasen peukalo</span>Sivulle: ohjaa. Ylös: lisää vauhtia. Alas: hidasta, ja pysähdyksissä peruuta.</li>
       <li><span>Oikea puoli</span>Napauta ruutua tai HYPPY-nappia, kun este on edessä. Ratsu hakee ponnistuskohdan itse.</li>
+      <li><span>Katse</span>Vedä sormella HYPPY-napin yläpuolelta: katse kääntyy. Päästä irti, niin katse palaa eteen. Näppäimistöllä Q ja E.</li>
       <li><span>Näppäimistö</span>Nuolet tai WASD ohjaavat, väli hyppää.</li>
     </ul>
     <div class="opt"><span class="optk">Paikka</span><div class="seg" id="seg-venue"><button type="button" data-v="trail">Maasto</button><button type="button" data-v="arena">Maneesi</button></div></div>
     <div class="opt" id="opt-course"><span class="optk">Rata</span><div class="seg" id="seg-course"><button type="button" data-v="short">Lyhyt · 5 estettä</button><button type="button" data-v="long">Pitkä · 8 estettä</button></div></div>
     <div class="opt"><span class="optk">Ratsu</span><div class="sw" id="sw-coat" role="group" aria-label="Ratsun väri"><button type="button" data-v="rusakko" title="Rusakko" aria-label="Rusakko" style="background:#a45a2a"></button><button type="button" data-v="ruunikko" title="Ruunikko" aria-label="Ruunikko" style="background:#6e3d20"></button><button type="button" data-v="harmaa" title="Harmaa" aria-label="Harmaa" style="background:#b9bcc0"></button><button type="button" data-v="musta" title="Musta" aria-label="Musta" style="background:#2b2624"></button><button type="button" data-v="kimo" title="Kimo" aria-label="Kimo" style="background:#d6a95e"></button></div></div>
+    <div class="opt"><span class="optk">Nimi</span><div><input class="nameinp" id="horsename" type="text" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Ratsun nimi"><p class="pers" id="pers"></p></div></div>
     <div class="opt"><span class="optk">Merkki</span><div class="seg" id="seg-mark"><button type="button" data-v="tahti">Tähti</button><button type="button" data-v="vana">Vana</button><button type="button" data-v="ei">Ei merkkiä</button></div></div>
     <p class="note" id="rules" hidden>Esterata: ratsasta lähtöviivan yli ja ota esteet numerojärjestyksessä (4A ja 4B ovat sarja). Pudonnut rima, ensimmäinen kieltäytyminen ja sivuvarsi antavat 4 virhepistettä. Toinen kieltäytyminen tai väärä rata hylkää. Sallitun ajan yli menevä jokainen alkava sekunti on 1 piste.</p>
     <button class="cta" id="go" type="button" disabled>Ladataan maastoa…</button>
@@ -572,6 +579,7 @@ function animateObstacles(dt) {
 }
 
 /* ---------- horse head, hands and reins (camera-attached) ---------- */
+var rigRoot = null;
 var head = { pivot: null, ears: [], rope: [], hands: null };
 function loft(pts, nRad, prof) {
   var n = pts.length, pos = [], idx = [], uv = [], lat = new THREE.Vector3(1, 0, 0), i, j;
@@ -595,6 +603,17 @@ var COATS = {
   musta: { c: '#2b2624', mane: 0x100d0c, ear: 0x1e1a19 },
   kimo: { c: '#d6a95e', mane: 0xf0e4c6, ear: 0xb88f4a }
 };
+var PERS = {
+  rusakko: { name: 'Ruska', speed: 1, turn: 1, acc: 1, jump: 1, text: 'Reipas ja tasainen. Hyvä ensimmäiseksi ratsuksi: ei huonoja tapoja.' },
+  ruunikko: { name: 'Tammi', speed: .92, turn: 1.08, acc: .9, jump: 1.02, text: 'Rauhallinen ja varma. Hieman hidas, mutta ei säikähdä mitään.' },
+  harmaa: { name: 'Usva', speed: .96, turn: 1.28, acc: 1.18, jump: .97, text: 'Herkkä ja ketterä. Kääntyy ja kiihtyy nopeasti, hyppää matalammin.' },
+  musta: { name: 'Yö', speed: 1.08, turn: .8, acc: 1.12, jump: 1.06, text: 'Voimakas ja itsepäinen. Nopea, mutta kääntyy ison kaaren kautta.' },
+  kimo: { name: 'Aurinko', speed: 1, turn: .98, acc: .95, jump: 1.12, text: 'Iloinen hyppääjä. Ponnistaa korkealle, kiihtyy vähän verkkaisesti.' }
+};
+var NAMES = {};
+try { NAMES = JSON.parse(localStorage.getItem('hevospeli.names') || '{}') || {}; } catch (e) { NAMES = {}; }
+function horseName(c) { var n = NAMES[c || LOOK.coat]; return (typeof n === 'string' && n.trim()) ? n.trim().slice(0, 14) : PERS[c || LOOK.coat].name; }
+var look = { yaw: 0, pitch: 0, drag: false };
 var LOOK = { coat: 'rusakko', mark: 'tahti', course: 'short', venue: 'trail' };
 try { var sv = JSON.parse(localStorage.getItem('hevospeli.look') || 'null'); if (sv) { if (COATS[sv.coat]) LOOK.coat = sv.coat; if (['tahti', 'vana', 'ei'].indexOf(sv.mark) >= 0) LOOK.mark = sv.mark; if (sv.course === 'long') LOOK.course = 'long'; if (sv.venue === 'arena') LOOK.venue = 'arena'; } } catch (e) {}
 function coatCanvasTex(hex, mark, isHead) {
@@ -640,7 +659,8 @@ Rope.prototype.update = function (p0, p1, p2) {
 };
 function buildRider() {
   var coatMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: coatCanvasTex('#a45a2a', 'ei', false), roughness: .58, metalness: 0 }), headMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: coatCanvasTex('#a45a2a', 'ei', true), roughness: .58, metalness: 0 });
-  var pivot = new THREE.Group(); pivot.position.set(0, -1.1, -0.22); camera.add(pivot); head.pivot = pivot;
+  rigRoot = new THREE.Group(); camera.add(rigRoot);
+  var pivot = new THREE.Group(); pivot.position.set(0, -1.1, -0.22); rigRoot.add(pivot); head.pivot = pivot;
   var neckPts = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, .15), new THREE.Vector3(0, .12, -.35), new THREE.Vector3(0, .31, -.85), new THREE.Vector3(0, .47, -1.35)]).getPoints(22);
   var neck = new THREE.Mesh(loft(neckPts, 18, function (t) { return [lerp(.31, .135, Math.pow(t, .8)), lerp(.35, .18, t)]; }), coatMat); pivot.add(neck);
   var headPts = new THREE.CatmullRomCurve3([new THREE.Vector3(0, .5, -1.27), new THREE.Vector3(0, .42, -1.49), new THREE.Vector3(0, .22, -1.71), new THREE.Vector3(0, .0, -1.9)]).getPoints(14);
@@ -669,7 +689,7 @@ function buildRider() {
   for (var f = 0; f < 7; f++) { dm.position.set((rnd() - .5) * .1, .6, -1.36); dm.rotation.set(-.9 + rnd() * .3, (rnd() - .5) * .8, (rnd() - .5) * .6); dm.scale.set(.9, .55 + rnd() * .2, 1); dm.updateMatrix(); fore.setMatrixAt(f, dm.matrix); }
   pivot.add(fore);
   /* rider's hands and sleeves */
-  var hands = new THREE.Group(); camera.add(hands); head.hands = hands;
+  var hands = new THREE.Group(); rigRoot.add(hands); head.hands = hands;
   var glove = new THREE.MeshStandardMaterial({ color: 0x3a2a1c, roughness: .7 }), sleeve = new THREE.MeshStandardMaterial({ color: 0x1f2d44, roughness: .9 });
   [-1, 1].forEach(function (s) {
     var gl = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 14), glove); gl.scale.set(.044, .04, .08); gl.position.set(s * .17, -.6, -.55); gl.rotation.set(.35, s * -.25, 0); hands.add(gl);
@@ -677,7 +697,7 @@ function buildRider() {
     var start = new THREE.Vector3(s * .17, -.62, -.5), end = new THREE.Vector3(s * .3, -1.05, .35), len = start.distanceTo(end);
     var sl = new THREE.Mesh(new THREE.CylinderGeometry(.052, .042, len, 14), sleeve); sl.position.copy(start).add(end).multiplyScalar(.5); sl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), end.clone().sub(start).normalize()); hands.add(sl);
     var cuff = new THREE.Mesh(new THREE.CylinderGeometry(.046, .046, .035, 14), new THREE.MeshStandardMaterial({ color: 0xe8e2d2, roughness: .8 })); cuff.position.copy(start).addScaledVector(end.clone().sub(start).normalize(), .06); cuff.quaternion.copy(sl.quaternion); hands.add(cuff);
-    var rope = new Rope(14, .0075, new THREE.MeshStandardMaterial({ color: 0x57331a, roughness: .55 })); rope.side = s; camera.add(rope.mesh); head.rope.push(rope);
+    var rope = new Rope(14, .0075, new THREE.MeshStandardMaterial({ color: 0x57331a, roughness: .55 })); rope.side = s; rigRoot.add(rope.mesh); head.rope.push(rope);
   });
 }
 var tmpV = new THREE.Vector3();
@@ -723,6 +743,7 @@ var H = { x: START.x, z: START.z, h: START.h, v: 0, target: 0, steer: 0, j: 0, v
 var G = { venue: 'trail', rules: false, course: [], courseMode: LOOK.course, state: 'loading', next: 0, faults: 0, t: 0, ready: false, free: false, finishedAt: 0, pending: null, started: false, pre: 0, dis: 0, timeFaults: 0, stopT: 0, zoneT: 0, armed: true, circ: 0, queue: 0, elim: null, fin: false, TA: 0 };
 var input = { steer: 0, thr: 0, keySteer: 0, keyThr: 0 };
 var MAXV = 13;
+function P() { return PERS[LOOK.coat] || PERS.rusakko; }
 var GAITS = [[.3, 'Seis'], [2.5, 'Käynti'], [5.5, 'Ravi'], [9, 'Laukka'], [99, 'Täysi laukka']];
 function gaitIndex(v) { for (var i = 0; i < GAITS.length; i++) if (v < GAITS[i][0]) return i; return 4; }
 
@@ -793,15 +814,17 @@ function resetRide() {
   H.gys = groundH(H.x, H.z); G.next = 0; G.faults = 0; G.t = 0; G.free = false; G.pending = null; G.finishedAt = 0; resetObstacles(); G.state = 'ride';
   G.rules = G.venue === 'arena'; G.started = false; G.pre = 0; G.dis = 0; G.timeFaults = 0; G.stopT = 0; G.zoneT = 0; G.armed = true; G.circ = 0; G.queue = 0; G.elim = null; G.fin = false;
   $('end').hidden = true; updateHud();
-  if (G.rules) { bell(); toast('Kello! Ratsasta lähtöviivan yli', ''); }
+  look.yaw = 0; look.pitch = 0;
+  if (G.rules) { bell(); toast('Kello! Ratsasta lähtöviivan yli', ''); } else toast('Ratsastat: ' + horseName(), '');
 }
 function toMenu() {
+  look.yaw = 0; look.pitch = 0; look.drag = false;
   G.state = 'idle'; G.pending = null; G.free = false; G.queue = 0; G.elim = null; G.fin = false; G.started = false; G.finishedAt = 0;
   resetObstacles(); setVenue(LOOK.venue); placeIdle(); H.v = 0; H.j = 0; H.vy = 0; H.air = false; H.steer = 0;
   input.steer = 0; input.thr = 0;
   $('end').hidden = true; $('start').hidden = false; $('quit').hidden = true; $('go').textContent = 'Aloita ratsastus'; updateHud();
 }
-function jumpVy() { return 4.8 + 0.07 * H.v; }
+function jumpVy() { return (4.8 + 0.07 * H.v) * P().jump; }
 function launch(vy) {
   if (H.air) return; H.air = true; H.vy = vy; H.j = 0.001; G.pending = null; thud(.7, true);
 }
@@ -857,7 +880,7 @@ function showEnd() {
   if (G.elim) lead = G.elim + '. Rata päättyi hylkäykseen.';
   else if (rules) lead = total === 0 ? 'Nollarata! Ei yhtään virhepistettä.' : 'Yhteensä ' + total + ' virhepistettä: ' + G.faults + ' esteistä ja ' + tf + ' ajasta.';
   else lead = G.faults === 0 ? 'Puhdas rata. Yksikään rima ei pudonnut.' : (G.faults / 4) + (G.faults === 4 ? ' este kaatui.' : ' estettä kaatui.');
-  $('endlead').textContent = lead; $('end').hidden = false;
+  $('endlead').textContent = lead + ' Ratsu: ' + horseName() + '.'; $('end').hidden = false;
 }
 
 /* ---------- obstacle contact and show-jumping rules ---------- */
@@ -951,7 +974,7 @@ function step(dt) {
   var thr = live ? clamp(input.thr + input.keyThr, -1, 1) : 0, st = live ? clamp(input.steer + input.keySteer, -1, 1) : 0;
   G.queue = Math.max(0, G.queue - dt);
   if (riding) {
-    if (thr > .2) H.target = Math.min(MAXV, H.target + (thr - .2) * 4 * dt);
+    if (thr > .2) H.target = Math.min(MAXV * P().speed, H.target + (thr - .2) * 4 * dt);
     else if (thr < -.2) {
       if (H.target > 0) H.target = Math.max(0, H.target + (thr + .2) * 6 * dt);
       else if (thr < -.55 && H.v < .3) H.target = Math.max(-1.3, H.target + (thr + .55) * 3.5 * dt);
@@ -959,7 +982,7 @@ function step(dt) {
     if (H.target < 0 && thr > -.3) H.target = Math.min(0, H.target + 3 * dt);
   }
   if (G.state === 'idle' || G.state === 'loading') H.target = 0;
-  var acc = (H.target < 0 || H.v < 0) ? 2.2 : (H.v < H.target ? 3.0 : 5.5); H.v += clamp(H.target - H.v, -acc * dt, acc * dt);
+  var acc = (H.target < 0 || H.v < 0) ? 2.2 : (H.v < H.target ? 3.0 * P().acc : 5.5); H.v += clamp(H.target - H.v, -acc * dt, acc * dt);
   if (!FLAT && riding) {
     var pdist = pathDist(H.x, H.z), cap = lerp(MAXV, 4.2, smooth(2.6, 6, pdist));
     if (H.v > cap) H.v = Math.max(cap, H.v - 8 * dt);
@@ -968,7 +991,7 @@ function step(dt) {
   }
   G.hitT = Math.max(0, (G.hitT || 0) - dt);
   H.steer += (st - H.steer) * clamp(dt * 6, 0, 1);
-  var av = Math.abs(H.v), tr = 1.35 * (1 - .55 * clamp(av / MAXV, 0, 1)) * (H.air ? .35 : 1) * (av > .25 ? 1 : .8), h0 = H.h;
+  var av = Math.abs(H.v), tr = 1.35 * P().turn * (1 - .55 * clamp(av / MAXV, 0, 1)) * (H.air ? .35 : 1) * (av > .25 ? 1 : .8), h0 = H.h;
   H.h -= H.steer * tr * dt; var dh = H.h - h0;
   var fx = -Math.sin(H.h), fz = -Math.cos(H.h), px = H.x, pz = H.z;
   H.x += fx * H.v * dt; H.z += fz * H.v * dt;
@@ -1026,7 +1049,10 @@ function updateCamera(dt, time) {
   var shake = H.shake * .02, shx = (Math.random() - .5) * shake, shy = (Math.random() - .5) * shake;
   camera.position.set(H.x, H.gys + EYE + H.j + vert + idleB - H.impact * .2 + shy, H.z);
   camera.position.x += rx * sway * 2; camera.position.z += rz * sway * 2;
-  camera.rotation.set(camState.pitch + shy, H.h + shx, camState.roll, 'YXZ');
+  var kl = (keys.KeyE ? -1 : 0) + (keys.KeyQ ? 1 : 0);
+  if (!look.drag) { if (kl) look.yaw += (kl * 1.4 - look.yaw) * clamp(dt * 5, 0, 1); else { var dk = Math.exp(-dt * 4.5); look.yaw *= dk; look.pitch *= dk; if (Math.abs(look.yaw) < .002) look.yaw = 0; if (Math.abs(look.pitch) < .002) look.pitch = 0; } }
+  camera.rotation.set(camState.pitch + shy + look.pitch, H.h + shx + look.yaw, camState.roll, 'YXZ');
+  rigRoot.rotation.set(-look.pitch, -look.yaw, 0);
   /* head & hands inside camera space */
   var pv = head.pivot;
   var up = H.air ? clamp(H.vy / 5, -1, 1) : 0;
@@ -1278,7 +1304,7 @@ addEventListener('resize', resize);
 var stickEl = $('stick'), knob = $('knob'), stickId = null, sx = 0, sy = 0, SR = 58;
 function stickHome() { stickEl.style.left = ''; stickEl.style.bottom = ''; stickEl.style.top = ''; stickEl.style.marginLeft = '10px'; knob.style.transform = ''; stickEl.classList.remove('active'); }
 addEventListener('pointerdown', function (e) {
-  if (e.target.closest && e.target.closest('button, .overlay')) return;
+  if (e.target.closest && e.target.closest('button, .overlay, #look')) return;
   if (G.state !== 'ride' && G.state !== 'done') return;
   if (e.clientX < innerWidth * .5 && stickId === null) {
     stickId = e.pointerId; sx = e.clientX; sy = e.clientY;
@@ -1295,10 +1321,26 @@ function release(e) { if (e.pointerId !== stickId) return; stickId = null; input
 addEventListener('pointerup', release); addEventListener('pointercancel', release);
 $('jumpbtn').addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); tryJump(); });
 var keys = {};
+(function () {
+  var z = $('look'), id = null, lx = 0, ly = 0;
+  z.addEventListener('pointerdown', function (e) { if (id !== null) return; id = e.pointerId; lx = e.clientX; ly = e.clientY; look.drag = true; try { z.setPointerCapture(id); } catch (x) {} e.preventDefault(); e.stopPropagation(); });
+  z.addEventListener('pointermove', function (e) {
+    if (e.pointerId !== id) return;
+    look.yaw = clamp(look.yaw - (e.clientX - lx) * .008, -1.75, 1.75); look.pitch = clamp(look.pitch - (e.clientY - ly) * .005, -.55, .6); lx = e.clientX; ly = e.clientY; e.preventDefault();
+  });
+  function up(e) { if (e.pointerId !== id) return; id = null; look.drag = false; }
+  z.addEventListener('pointerup', up); z.addEventListener('pointercancel', up); z.addEventListener('lostpointercapture', up);
+})();
 function keyUpdate() { input.keySteer = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0); input.keyThr = (keys.ArrowUp || keys.KeyW ? 1 : 0) - (keys.ArrowDown || keys.KeyS ? 1 : 0); }
-addEventListener('keydown', function (e) { if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) tryJump(); } keys[e.code] = true; keyUpdate(); });
+addEventListener('keydown', function (e) { if (e.target && e.target.tagName === 'INPUT') return; if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) tryJump(); } keys[e.code] = true; keyUpdate(); });
 addEventListener('keyup', function (e) { keys[e.code] = false; keyUpdate(); });
 $('mute').addEventListener('click', function () { AU.muted = !AU.muted; $('mute').textContent = AU.muted ? 'Mykkä' : 'Ääni'; });
+function saveNames() { try { localStorage.setItem('hevospeli.names', JSON.stringify(NAMES)); } catch (e) {} }
+function syncHorseUi() {
+  var inp = $('horsename'); inp.placeholder = PERS[LOOK.coat].name; inp.value = NAMES[LOOK.coat] || ''; $('pers').textContent = P().text;
+}
+$('horsename').addEventListener('input', function () { var v = this.value.replace(/\s+/g, ' ').slice(0, 14); if (v.trim()) NAMES[LOOK.coat] = v; else delete NAMES[LOOK.coat]; saveNames(); });
+$('horsename').addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter') this.blur(); });
 function saveLook() { try { localStorage.setItem('hevospeli.look', JSON.stringify(LOOK)); } catch (e) {} }
 function bindGroup(id, key, apply) {
   var el = $(id), btns = el.querySelectorAll('button');
@@ -1310,7 +1352,7 @@ mapEl = $('map'); mctx = mapEl.getContext('2d');
 var syncCourse = bindGroup('seg-course', 'course', function () { if (G.ready) setCourse(LOOK.course); });
 var syncVenue = bindGroup('seg-venue', 'venue', function () { if (G.ready) { setVenue(LOOK.venue); if (G.state === 'idle') placeIdle(); } });
 $('mapbtn').addEventListener('click', function () { mapOn = !mapOn; $('map').hidden = !(FLAT && mapOn); $('mapbtn').textContent = mapOn ? 'Kartta' : 'Kartta pois'; });
-bindGroup('sw-coat', 'coat', applyLook); bindGroup('seg-mark', 'mark', applyLook);
+syncHorseUi(); bindGroup('sw-coat', 'coat', function () { applyLook(); syncHorseUi(); }); bindGroup('seg-mark', 'mark', applyLook);
 $('go').addEventListener('click', function () { audioInit(); $('start').hidden = true; resetRide(); resize(); });
 $('again').addEventListener('click', function () { resetRide(); });
 $('tomenu').addEventListener('click', toMenu);
@@ -1371,7 +1413,7 @@ function frame(now) {
     await buildWorld();
     applyLook(); setVenue(LOOK.venue); placeIdle(); G.ready = true; G.state = 'idle'; resize();
     var btn = $('go'); btn.disabled = false; btn.textContent = 'Aloita ratsastus';
-    window.__horse = { world: world, pathDist: pathDist, H: H, G: G, input: input, get obstacles() { return obstacles; }, gates: gates, ARENA: ARENA, setVenue: setVenue, groundH: groundH, renderer: renderer, scene: scene, camera: camera, tryJump: tryJump };
+    window.__horse = { look: look, P: P, horseName: horseName, world: world, pathDist: pathDist, H: H, G: G, input: input, get obstacles() { return obstacles; }, gates: gates, ARENA: ARENA, setVenue: setVenue, groundH: groundH, renderer: renderer, scene: scene, camera: camera, tryJump: tryJump };
     requestAnimationFrame(frame);
   } catch (err) {
     console.error(err); $('go').textContent = 'Lataus epäonnistui'; $('loadnote').textContent = String(err && err.message || err);
