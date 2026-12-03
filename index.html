@@ -94,6 +94,29 @@ body { font: 600 15px/1.3 var(--body); touch-action: none; user-select: none; -w
 .sw button.on { border-color: var(--hay); box-shadow: 0 0 0 2px var(--hay); }
 .seg button:focus-visible, .sw button:focus-visible { outline: 2px solid var(--hay); outline-offset: 2px; }
 [hidden] { display: none !important; }
+#builder { background: rgba(10, 18, 8, .92); }
+#builder:not([hidden]) { display: block; }
+#builder .bwrap { width: 100%; height: 100%; display: flex; gap: 12px; }
+#bstage { flex: 1 1 0; min-width: 0; min-height: 0; display: grid; place-items: center; }
+#bcanvas { touch-action: none; border-radius: 8px; box-shadow: 0 6px 28px rgba(0,0,0,.5); cursor: crosshair; }
+#bpanel { flex: 0 0 272px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 2px; }
+#bpanel .seg button { padding: 6px 6px; font-size: 13px; } #bpanel .nameinp { padding: 6px 9px; }
+#bpanel .cta { padding: 9px 12px; font-size: 15px; margin-top: 0; }
+#bpanel .cta.ghost { margin-top: 0; }
+.bhead { font-size: 13px; color: var(--muted); line-height: 1.35; }
+.bmsg { margin: 0; min-height: 17px; font-size: 13px; color: var(--hay); }
+.btnrow { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.btnrow button { flex: 1 1 auto; border: 1px solid var(--glass-line); background: rgba(255,255,255,.06); color: var(--text); font: 600 13px var(--body); border-radius: 10px; padding: 7px 9px; cursor: pointer; }
+.btnrow button[disabled] { opacity: .4; }
+select.nameinp option { color: #101a0e; }
+.top5 { margin: 0 0 12px; }
+.top5 h3 { margin: 0 0 5px; font: 700 12px var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--hay); }
+.top5 table, #rtable table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.top5 td, .top5 th, #rtable td, #rtable th { padding: 3px 6px; text-align: left; }
+.top5 th, #rtable th { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.top5 tr.hi td, #rtable tr.hi td { background: rgba(230, 195, 107, .25); font-weight: 700; }
+.top5 .empty, #rtable .empty { color: var(--muted); font-size: 13px; padding: 4px 0; }
+@media (orientation: portrait) { #builder .bwrap { flex-direction: column; } #bstage { flex: 0 0 56%; } #bpanel { flex: 1 1 0; } }
 .ctl { display: flex; gap: 6px; }
 #map { position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); top: calc(max(12px, env(safe-area-inset-top, 0px)) + 66px); width: 64px; height: 136px; border-radius: 8px; border: 1px solid var(--glass-line); opacity: .92; }
 .note { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
@@ -149,11 +172,40 @@ body { font: 600 15px/1.3 var(--body); touch-action: none; user-select: none; -w
     <div class="opt"><span class="optk">Paikka</span><div class="seg" id="seg-venue"><button type="button" data-v="trail">Maasto</button><button type="button" data-v="arena">Maneesi</button></div></div>
     <div class="opt" id="opt-course"><span class="optk">Rata</span><div class="seg" id="seg-course"><button type="button" data-v="short">Lyhyt · 5 estettä</button><button type="button" data-v="long">Pitkä · 8 estettä</button></div></div>
     <div class="opt"><span class="optk">Ratsu</span><div class="sw" id="sw-coat" role="group" aria-label="Ratsun väri"><button type="button" data-v="rusakko" title="Rusakko" aria-label="Rusakko" style="background:#a45a2a"></button><button type="button" data-v="ruunikko" title="Ruunikko" aria-label="Ruunikko" style="background:#6e3d20"></button><button type="button" data-v="harmaa" title="Harmaa" aria-label="Harmaa" style="background:#b9bcc0"></button><button type="button" data-v="musta" title="Musta" aria-label="Musta" style="background:#2b2624"></button><button type="button" data-v="kimo" title="Kimo" aria-label="Kimo" style="background:#d6a95e"></button></div></div>
+    <div class="opt" id="opt-acourse" hidden><span class="optk">Esterata</span><div><select class="nameinp" id="sel-acourse" aria-label="Esterata"></select><div class="btnrow"><button type="button" id="b-new">Rakenna uusi</button><button type="button" id="b-edit">Muokkaa</button><button type="button" id="b-del">Poista</button></div></div></div>
     <div class="opt"><span class="optk">Nimi</span><div><input class="nameinp" id="horsename" type="text" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Ratsun nimi"><p class="pers" id="pers"></p></div></div>
     <div class="opt"><span class="optk">Merkki</span><div class="seg" id="seg-mark"><button type="button" data-v="tahti">Tähti</button><button type="button" data-v="vana">Vana</button><button type="button" data-v="ei">Ei merkkiä</button></div></div>
     <p class="note" id="rules" hidden>Esterata: ratsasta lähtöviivan yli ja ota esteet numerojärjestyksessä (4A ja 4B ovat sarja). Pudonnut rima, ensimmäinen kieltäytyminen ja sivuvarsi antavat 4 virhepistettä. Toinen kieltäytyminen tai väärä rata hylkää. Sallitun ajan yli menevä jokainen alkava sekunti on 1 piste.</p>
+    <button class="cta ghost" id="b-rec" type="button">Ennätykset</button>
     <button class="cta" id="go" type="button" disabled>Ladataan maastoa…</button>
     <p class="note" id="loadnote">Kuvaa piirtää Three.js (WebGL). Äänet kuuluvat, kun painat aloita.</p>
+  </div>
+</div>
+
+<div class="overlay" id="builder" hidden>
+  <div class="bwrap">
+    <div id="bstage"><canvas id="bcanvas" aria-label="Maneesin kartta ylhäältä"></canvas></div>
+    <div id="bpanel">
+      <input class="nameinp" id="cname" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Radan nimi" aria-label="Radan nimi">
+      <div class="bhead" id="binfo"></div>
+      <div class="seg" id="bpal"></div>
+      <div class="seg"><button type="button" id="brotl" title="Käännä 30° vastapäivään" aria-label="Käännä vastapäivään">⟲ 30°</button><button type="button" id="brotr" title="Käännä 30° myötäpäivään" aria-label="Käännä myötäpäivään">⟳ 30°</button><button type="button" id="bprev" title="Siirrä aiemmaksi radalla" aria-label="Aiemmaksi">◀ nro</button><button type="button" id="bnext" title="Siirrä myöhemmäksi radalla" aria-label="Myöhemmäksi">nro ▶</button></div>
+      <div class="seg"><button type="button" id="bdel">Poista este</button><button type="button" id="bclear">Tyhjennä rata</button></div>
+      <p class="bmsg" id="bmsg" role="status"></p>
+      <button class="cta" id="bride" type="button">Tallenna ja ratsasta</button>
+      <div class="seg"><button type="button" id="bsave">Tallenna</button><button type="button" id="bsavec">Kopiona</button><button type="button" id="bback">Valikkoon</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="records" hidden>
+  <div class="card">
+    <h1>Ennätykset</h1>
+    <p class="lead">Viiden parhaan ratsastuksen lista radoittain: vähiten virheitä ensin, sitten nopein aika.</p>
+    <div class="opt"><span class="optk">Rata</span><select class="nameinp" id="rsel" aria-label="Rata"></select></div>
+    <div id="rtable"></div>
+    <div class="btnrow"><button type="button" id="rclear">Tyhjennä tämän radan lista</button><button type="button" id="rclearall">Tyhjennä kaikki</button></div>
+    <button class="cta ghost" id="rclose" type="button">Sulje</button>
   </div>
 </div>
 
@@ -161,6 +213,7 @@ body { font: 600 15px/1.3 var(--body); touch-action: none; user-select: none; -w
   <div class="card">
     <h1 id="endtitle">Rata ratsastettu</h1>
     <p class="lead" id="endlead">Kaikki viisi estettä takana.</p>
+    <div class="top5" id="top5"></div>
     <div class="res"><div><span class="k">Aika</span><b id="rtime">0:00</b></div><div><span class="k">Virheet</span><b id="rfaults">0</b></div><div id="rtfwrap"><span class="k">Aikavirhe</span><b id="rtf">0</b></div></div>
     <button class="cta" id="again" type="button">Ratsasta uudelleen</button>
     <button class="cta ghost" id="other" type="button">Vaihda rata</button>
@@ -614,8 +667,8 @@ var NAMES = {};
 try { NAMES = JSON.parse(localStorage.getItem('hevospeli.names') || '{}') || {}; } catch (e) { NAMES = {}; }
 function horseName(c) { var n = NAMES[c || LOOK.coat]; return (typeof n === 'string' && n.trim()) ? n.trim().slice(0, 14) : PERS[c || LOOK.coat].name; }
 var look = { yaw: 0, pitch: 0, drag: false };
-var LOOK = { coat: 'rusakko', mark: 'tahti', course: 'short', venue: 'trail' };
-try { var sv = JSON.parse(localStorage.getItem('hevospeli.look') || 'null'); if (sv) { if (COATS[sv.coat]) LOOK.coat = sv.coat; if (['tahti', 'vana', 'ei'].indexOf(sv.mark) >= 0) LOOK.mark = sv.mark; if (sv.course === 'long') LOOK.course = 'long'; if (sv.venue === 'arena') LOOK.venue = 'arena'; } } catch (e) {}
+var LOOK = { coat: 'rusakko', mark: 'tahti', course: 'short', venue: 'trail', acourse: 'classic' };
+try { var sv = JSON.parse(localStorage.getItem('hevospeli.look') || 'null'); if (sv) { if (COATS[sv.coat]) LOOK.coat = sv.coat; if (['tahti', 'vana', 'ei'].indexOf(sv.mark) >= 0) LOOK.mark = sv.mark; if (sv.course === 'long') LOOK.course = 'long'; if (sv.venue === 'arena') LOOK.venue = 'arena'; if (typeof sv.acourse === 'string') LOOK.acourse = sv.acourse; } } catch (e) {}
 function coatCanvasTex(hex, mark, isHead) {
   var c = document.createElement('canvas'); c.width = 256; c.height = 256; var g = c.getContext('2d');
   g.fillStyle = hex; g.fillRect(0, 0, 256, 256);
@@ -776,6 +829,73 @@ function gateObj(x, z, theta) { return { x: x, z: z, theta: theta, fx: -Math.sin
   ARENA.len = len; ARENA.TA = Math.round(len * 1.08 / 4.8);
 })();
 
+/* ---------- saved courses and records ---------- */
+var COURSES = [], TIMES = {};
+try { COURSES = JSON.parse(localStorage.getItem('hevospeli.courses') || '[]'); if (!Array.isArray(COURSES)) COURSES = []; } catch (e) { COURSES = []; }
+try { TIMES = JSON.parse(localStorage.getItem('hevospeli.times') || '{}'); if (!TIMES || typeof TIMES !== 'object') TIMES = {}; } catch (e) { TIMES = {}; }
+function saveCourses() { try { localStorage.setItem('hevospeli.courses', JSON.stringify(COURSES)); } catch (e) {} }
+function saveTimes() { try { localStorage.setItem('hevospeli.times', JSON.stringify(TIMES)); } catch (e) {} }
+function findCourse(id) { for (var i = 0; i < COURSES.length; i++) if (COURSES[i] && COURSES[i].id === id) return COURSES[i]; return null; }
+function courseKey() { return G.venue === 'arena' ? 'arena-' + (findCourse(LOOK.acourse) ? LOOK.acourse : 'classic') : 'trail-' + LOOK.course; }
+function courseLabel(key) {
+  if (key === 'trail-short') return 'Maasto · lyhyt'; if (key === 'trail-long') return 'Maasto · pitkä'; if (key === 'arena-classic') return 'Maneesi · klassinen rata';
+  var c = findCourse(key.slice(6)); return 'Maneesi · ' + (c ? c.name : 'poistettu rata');
+}
+function fmtT(t) { var m = Math.floor(t / 60), sec = t - m * 60; return m + ':' + (sec < 10 ? '0' : '') + sec.toFixed(1); }
+function addRecord(key, t, f, name) {
+  var list = TIMES[key] = TIMES[key] || [], e = { t: Math.round(t * 100) / 100, f: f, n: name, d: Date.now() };
+  list.push(e); list.sort(function (a, b) { return a.f - b.f || a.t - b.t || a.d - b.d; });
+  var rank = list.indexOf(e) + 1; if (rank > 5) rank = 0; list.length = Math.min(list.length, 5); saveTimes(); return rank;
+}
+function fillTable(el, key, hi) {
+  el.textContent = ''; var list = TIMES[key] || [];
+  if (!list.length) { var em = document.createElement('div'); em.className = 'empty'; em.textContent = 'Ei vielä tuloksia.'; el.appendChild(em); return; }
+  var tb = document.createElement('table'), hr = document.createElement('tr');
+  ['#', 'Aika', 'Virheet', 'Ratsu'].forEach(function (h) { var th = document.createElement('th'); th.textContent = h; hr.appendChild(th); }); tb.appendChild(hr);
+  list.forEach(function (e, i) {
+    var tr = document.createElement('tr'); if (i === hi) tr.className = 'hi';
+    [String(i + 1), fmtT(e.t), String(e.f), String(e.n || '')].forEach(function (v) { var td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+    tb.appendChild(tr);
+  });
+  el.appendChild(tb);
+}
+
+var classicObs = null, classicGates = null, classicLen = 0, classicTA = 0, customObs = [], arenaSig = 'classic';
+var DEF_H = { pysty: 1.0, oxer: 1.05, risti: 1.0, portti: 1.0, tynnyri: .9, pensas: .95, kivi: .9, pino: .82 };
+function gateSet(gt, x, z, th) {
+  gt.x = x; gt.z = z; gt.theta = th; gt.fx = -Math.sin(th); gt.fz = -Math.cos(th); gt.rx = Math.cos(th); gt.rz = -Math.sin(th);
+  if (gt.group) { gt.group.position.set(x, 0, z); gt.group.rotation.y = th; }
+}
+function courseLength(S, list, F) {
+  var pts = [S].concat(list, [F]), len = 0; for (var i = 0; i < pts.length - 1; i++) len += Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].z - pts[i].z); return len;
+}
+function validCourse(c) {
+  return c && Array.isArray(c.items) && c.items.length >= 2 && c.start && c.finish && isFinite(c.start.x + c.start.z + c.start.a + c.finish.x + c.finish.z + c.finish.a) &&
+    c.items.every(function (it) { return it && DEF_H[it.t] && isFinite(it.x + it.z + it.a); });
+}
+function applyArenaCourse() {
+  if (!world.arena || !classicObs) return;
+  var c = LOOK.acourse !== 'classic' ? findCourse(LOOK.acourse) : null;
+  if (c && !validCourse(c)) c = null;
+  if (!c) LOOK.acourse = 'classic';
+  var sig = c ? JSON.stringify(c) : 'classic'; if (sig === arenaSig) return; arenaSig = sig;
+  customObs.forEach(function (o) { world.arena.remove(o.group); }); customObs = [];
+  classicObs.forEach(function (o) { o.group.visible = !c; o.active = !c; });
+  if (!c) {
+    arenaObs = classicObs; gateSet(gates.start, classicGates.start.x, classicGates.start.z, classicGates.start.theta); gateSet(gates.finish, classicGates.finish.x, classicGates.finish.z, classicGates.finish.theta);
+    ARENA.len = classicLen; ARENA.TA = classicTA; return;
+  }
+  var pf = FLAT; FLAT = true;
+  c.items.forEach(function (it, i) {
+    var th = it.a * Math.PI / 6, d = { label: String(i + 1), type: it.t, h: DEF_H[it.t], x: it.x, z: it.z, theta: th, pole: (it.t === 'pysty' || it.t === 'oxer') ? 'pole2' : undefined, half: HALF_W, down: false, idx: i };
+    d.fx = -Math.sin(th); d.fz = -Math.cos(th); d.rx = Math.cos(th); d.rz = -Math.sin(th);
+    var og = buildObstacle(d, world.obM); world.arena.add(og); d.active = true; customObs.push(d);
+  });
+  FLAT = pf;
+  arenaObs = customObs; gateSet(gates.start, c.start.x, c.start.z, c.start.a * Math.PI / 6); gateSet(gates.finish, c.finish.x, c.finish.z, c.finish.a * Math.PI / 6);
+  ARENA.len = courseLength(c.start, c.items, c.finish); ARENA.TA = Math.max(10, Math.round(ARENA.len * 1.08 / 4.8));
+}
+
 /* ---------- lighting per venue ---------- */
 var ENV = {
   trail: { hi: .95, hc: 0xcfe2ff, hg: 0x6c7a47, si: 2.35, sc: 0xfff0d8, d: [.52, .55, .66], fc: 0xc4d8e8, fd: .0062 },
@@ -791,12 +911,17 @@ function setVenue(v) {
   G.venue = v; FLAT = v === 'arena'; world.gcell = -1e9;
   OUT.forEach(function (o) { o.visible = !FLAT; });
   if (world.arena) world.arena.visible = FLAT;
+  if (FLAT) applyArenaCourse();
   obstacles = FLAT ? arenaObs : trailObs;
   setEnv(v);
-  $('opt-course').hidden = FLAT; $('rules').hidden = !FLAT; $('mapbtn').hidden = !FLAT; $('map').hidden = !(FLAT && mapOn);
+  $('opt-course').hidden = FLAT; $('opt-acourse').hidden = !FLAT; $('rules').hidden = !FLAT; $('mapbtn').hidden = !FLAT; $('map').hidden = !(FLAT && mapOn);
   setCourse(LOOK.course);
 }
-function spawn() { return G.venue === 'arena' ? { x: 0, z: 48, h: 0 } : START; }
+function spawn() {
+  if (G.venue !== 'arena') return START;
+  var g = gates.start, lx = ARENA.hw - 1.6, lz = ARENA.hl - 1.6;
+  return { x: clamp(g.x - g.fx * 6, -lx, lx), z: clamp(g.z - g.fz * 6, -lz, lz), h: g.theta };
+}
 function placeIdle() { var sp = spawn(); H.x = sp.x; H.z = sp.z; H.h = sp.h; H.v = 0; H.target = 0; H.gys = groundH(H.x, H.z); }
 
 function setCourse(mode) {
@@ -812,14 +937,14 @@ function resetRide() {
   setVenue(LOOK.venue); var sp = spawn();
   H.x = sp.x; H.z = sp.z; H.h = sp.h; H.v = 0; H.target = 2.2; H.steer = 0; H.j = 0; H.vy = 0; H.air = false; H.ph = 0; H.beat = 0; H.shake = 0; H.impact = 0;
   H.gys = groundH(H.x, H.z); G.next = 0; G.faults = 0; G.t = 0; G.free = false; G.pending = null; G.finishedAt = 0; resetObstacles(); G.state = 'ride';
-  G.rules = G.venue === 'arena'; G.started = false; G.pre = 0; G.dis = 0; G.timeFaults = 0; G.stopT = 0; G.zoneT = 0; G.armed = true; G.circ = 0; G.queue = 0; G.elim = null; G.fin = false;
+  G.rules = G.venue === 'arena'; G.started = false; G.pre = 0; G.dis = 0; G.timeFaults = 0; G.stopT = 0; G.zoneT = 0; G.armed = true; G.circ = 0; G.queue = 0; G.elim = null; G.fin = false; G.recorded = false;
   $('end').hidden = true; updateHud();
   look.yaw = 0; look.pitch = 0;
   if (G.rules) { bell(); toast('Kello! Ratsasta lähtöviivan yli', ''); } else toast('Ratsastat: ' + horseName(), '');
 }
 function toMenu() {
   look.yaw = 0; look.pitch = 0; look.drag = false;
-  G.state = 'idle'; G.pending = null; G.free = false; G.queue = 0; G.elim = null; G.fin = false; G.started = false; G.finishedAt = 0;
+  G.state = 'idle'; G.pending = null; G.free = false; G.recorded = false; G.queue = 0; G.elim = null; G.fin = false; G.started = false; G.finishedAt = 0;
   resetObstacles(); setVenue(LOOK.venue); placeIdle(); H.v = 0; H.j = 0; H.vy = 0; H.air = false; H.steer = 0;
   input.steer = 0; input.thr = 0;
   $('end').hidden = true; $('start').hidden = false; $('quit').hidden = true; $('go').textContent = 'Aloita ratsastus'; updateHud();
@@ -880,7 +1005,12 @@ function showEnd() {
   if (G.elim) lead = G.elim + '. Rata päättyi hylkäykseen.';
   else if (rules) lead = total === 0 ? 'Nollarata! Ei yhtään virhepistettä.' : 'Yhteensä ' + total + ' virhepistettä: ' + G.faults + ' esteistä ja ' + tf + ' ajasta.';
   else lead = G.faults === 0 ? 'Puhdas rata. Yksikään rima ei pudonnut.' : (G.faults / 4) + (G.faults === 4 ? ' este kaatui.' : ' estettä kaatui.');
-  $('endlead').textContent = lead + ' Ratsu: ' + horseName() + '.'; $('end').hidden = false;
+  var key = courseKey(), hi = -1;
+  if (!G.elim && !G.recorded) { G.recorded = true; var rank = addRecord(key, G.t, G.faults + tf, horseName()); G.rank = rank; }
+  if (!G.elim && G.rank) { hi = G.rank - 1; lead += ' Uusi top 5 -tulos, sija ' + G.rank + '!'; }
+  $('endlead').textContent = lead + ' Ratsu: ' + horseName() + '.';
+  var t5 = $('top5'); t5.textContent = ''; var h3 = document.createElement('h3'); h3.textContent = 'Top 5 · ' + courseLabel(key) + (hi >= 0 ? ' · uusi tulos, sija ' + (hi + 1) + '!' : ''); var tw = document.createElement('div'); t5.appendChild(h3); t5.appendChild(tw); fillTable(tw, key, hi);
+  $('end').hidden = false;
 }
 
 /* ---------- obstacle contact and show-jumping rules ---------- */
@@ -1194,7 +1324,7 @@ function buildArena(M) {
     var sign = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .5), new THREE.MeshLambertMaterial({ map: textBanner(gt.label, gi ? '#1f4a36' : '#8a5a14', '#fff7e0', 1.5, .5) })); sign.position.set(-gt.half - .3, 2.2, 0); g.add(sign);
     var sign2 = sign.clone(); sign2.position.x = gt.half + .3; g.add(sign2);
     var line = new THREE.Mesh(new THREE.PlaneGeometry(gt.half * 2, .1), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .5 })); line.rotation.x = -Math.PI / 2; line.position.set(0, .012, 0); g.add(line);
-    A.add(g);
+    A.add(g); gt.group = g;
   });
   /* the course itself */
   var prevFlat = FLAT; FLAT = true;
@@ -1288,7 +1418,9 @@ async function buildWorld() {
   buildGrass();
   var M = buildObstacleMaterials();
   OB_DEFS.forEach(function (d) { var og = buildObstacle(d, M); scene.add(og); trailObs.push(d); });
-  buildArena(M); obstacles = trailObs;
+  world.obM = M; buildArena(M); obstacles = trailObs;
+  classicObs = arenaObs; classicLen = ARENA.len; classicTA = ARENA.TA;
+  classicGates = { start: { x: gates.start.x, z: gates.start.z, theta: gates.start.theta }, finish: { x: gates.finish.x, z: gates.finish.z, theta: gates.finish.theta } };
   buildRider();
   await nextFrame();
 }
@@ -1357,6 +1489,168 @@ $('go').addEventListener('click', function () { audioInit(); $('start').hidden =
 $('again').addEventListener('click', function () { resetRide(); });
 $('tomenu').addEventListener('click', toMenu);
 $('quit').addEventListener('click', toMenu);
+
+/* ---------- course builder (maneesi from above) ---------- */
+var armTimers = {};
+function armBtn(btn, label, armedLabel, fn) {
+  btn.addEventListener('click', function () {
+    if (btn.dataset.armed === '1') { btn.dataset.armed = '0'; btn.textContent = label; clearTimeout(armTimers[btn.id]); fn(); return; }
+    btn.dataset.armed = '1'; btn.textContent = armedLabel; clearTimeout(armTimers[btn.id]);
+    armTimers[btn.id] = setTimeout(function () { btn.dataset.armed = '0'; btn.textContent = label; }, 3200);
+  });
+}
+function refreshCourseMenu() {
+  var sel = $('sel-acourse'); sel.textContent = '';
+  var o0 = document.createElement('option'); o0.value = 'classic'; o0.textContent = 'Klassinen rata (9 estettä)'; sel.appendChild(o0);
+  COURSES.forEach(function (c) { var o = document.createElement('option'); o.value = c.id; o.textContent = c.name + ' (' + (c.items ? c.items.length : 0) + ' estettä)'; sel.appendChild(o); });
+  if (!findCourse(LOOK.acourse)) LOOK.acourse = 'classic';
+  sel.value = LOOK.acourse; var custom = LOOK.acourse !== 'classic'; $('b-edit').disabled = !custom; $('b-del').disabled = !custom;
+}
+function onCourseChanged() {
+  saveLook(); refreshCourseMenu();
+  if (G.ready) { setVenue(LOOK.venue); if (G.state === 'idle') placeIdle(); }
+}
+$('sel-acourse').addEventListener('change', function () { LOOK.acourse = this.value; onCourseChanged(); });
+armBtn($('b-del'), 'Poista', 'Varmista poisto', function () {
+  var c = findCourse(LOOK.acourse); if (!c) return;
+  COURSES = COURSES.filter(function (x) { return x.id !== c.id; }); saveCourses(); delete TIMES['arena-' + c.id]; saveTimes(); LOOK.acourse = 'classic'; onCourseChanged();
+});
+refreshCourseMenu();
+
+var BLD = (function () {
+  var TYPES = [['pysty', 'Pysty'], ['oxer', 'Oxer'], ['risti', 'Risti'], ['portti', 'Portti'], ['tynnyri', 'Tynnyrit'], ['pensas', 'Pensas'], ['kivi', 'Kivi'], ['pino', 'Pino']];
+  var NAME = {}; TYPES.forEach(function (t) { NAME[t[0]] = t[1]; });
+  var MAXN = 12, MIN_D = 3, STEP = Math.PI / 6;
+  var cv = $('bcanvas'), cx = cv.getContext('2d');
+  var st = { id: null, items: [], start: { x: 0, z: 40, a: 0 }, finish: { x: 14, z: 34, a: 0 }, sel: -1, add: null, drag: null, rot: false, s: 1, dpr: 1 };
+  function w2s(x, z) { return st.rot ? [(ARENA.hl - z) * st.s, (x + ARENA.hw) * st.s] : [(x + ARENA.hw) * st.s, (z + ARENA.hl) * st.s]; }
+  function s2w(sx, sy) { sx /= st.s; sy /= st.s; return st.rot ? { x: sy - ARENA.hw, z: ARENA.hl - sx } : { x: sx - ARENA.hw, z: sy - ARENA.hl }; }
+  function fwd(a) { var t = a * STEP; return [-Math.sin(t), -Math.cos(t)]; }
+  function sv(v) { return st.rot ? [-v[1], v[0]] : v; }
+  function msg(t) { $('bmsg').textContent = t || ''; }
+  function layout() {
+    var box = $('bstage').getBoundingClientRect(); var W = ARENA.hw * 2, L = ARENA.hl * 2;
+    st.rot = box.width >= box.height; st.dpr = Math.min(2, window.devicePixelRatio || 1);
+    var wm = st.rot ? L : W, hm = st.rot ? W : L; st.s = Math.max(1, Math.min(box.width / wm, box.height / hm));
+    var cw = Math.floor(wm * st.s), ch = Math.floor(hm * st.s);
+    cv.style.width = cw + 'px'; cv.style.height = ch + 'px'; cv.width = Math.round(cw * st.dpr); cv.height = Math.round(ch * st.dpr); draw();
+  }
+  function elemList() { return st.items.map(function (it, i) { return { r: it, k: i }; }).concat([{ r: st.start, k: -2 }, { r: st.finish, k: -3 }]); }
+  function ref(k) { return k >= 0 ? st.items[k] : k === -2 ? st.start : k === -3 ? st.finish : null; }
+  function info() {
+    var n = st.items.length, len = courseLength(st.start, st.items.map(function (i) { return { x: i.x, z: i.z }; }), st.finish), ta = Math.max(10, Math.round(len * 1.08 / 4.8));
+    var t = n + '/' + MAXN + ' estettä · ' + Math.round(len) + ' m · aika ' + ta + ' s';
+    if (st.add) t += '\nNapauta rataa: lisää ' + NAME[st.add].toLowerCase();
+    else if (st.sel >= 0) t += '\nValittu: ' + (st.sel + 1) + ' · ' + NAME[st.items[st.sel].t];
+    else if (st.sel === -2) t += '\nValittu: lähtöportti'; else if (st.sel === -3) t += '\nValittu: maaliportti';
+    else t += '\nValitse tyyppi, napauta rataa.';
+    $('binfo').textContent = t; $('binfo').style.whiteSpace = 'pre-line';
+    var has = st.sel >= 0, any = st.sel !== -1;
+    $('bdel').disabled = !has; $('bprev').disabled = !(has && st.sel > 0); $('bnext').disabled = !(has && st.sel < n - 1); $('brotl').disabled = !any; $('brotr').disabled = !any;
+    var kids = $('bpal').children; for (var i = 0; i < kids.length; i++) kids[i].classList.toggle('on', kids[i].dataset.v === st.add);
+  }
+  function arrow(c, x0, y0, dx, dy, len, w) {
+    var x1 = x0 + dx * len, y1 = y0 + dy * len, hx = -dy, hy = dx, hl = Math.max(7, len * .42);
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+    c.beginPath(); c.moveTo(x1 + dx * hl * .5, y1 + dy * hl * .5); c.lineTo(x1 - dx * hl * .6 + hx * hl * .6, y1 - dy * hl * .6 + hy * hl * .6); c.lineTo(x1 - dx * hl * .6 - hx * hl * .6, y1 - dy * hl * .6 - hy * hl * .6); c.closePath(); c.fill();
+  }
+  function bad(k) { var a = ref(k); var gate = k < -1; return elemList().some(function (e) { return e.k !== k && Math.hypot(e.r.x - a.x, e.r.z - a.z) < ((gate || e.k < -1) ? 4 : MIN_D) - .01; }); }
+  function draw() {
+    var c = cx, s = st.s, W = cv.width / st.dpr, H = cv.height / st.dpr; c.setTransform(st.dpr, 0, 0, st.dpr, 0, 0);
+    c.fillStyle = '#a88b60'; c.fillRect(0, 0, W, H);
+    c.strokeStyle = 'rgba(60,42,20,.18)'; c.lineWidth = 1; c.beginPath();
+    for (var gx = -ARENA.hw + 10; gx < ARENA.hw; gx += 10) { var a = w2s(gx, -ARENA.hl), b = w2s(gx, ARENA.hl); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); }
+    for (var gz = -ARENA.hl + 10; gz < ARENA.hl; gz += 10) { var a2 = w2s(-ARENA.hw, gz), b2 = w2s(ARENA.hw, gz); c.moveTo(a2[0], a2[1]); c.lineTo(b2[0], b2[1]); }
+    c.stroke(); c.strokeStyle = '#5b3b23'; c.lineWidth = 6; c.strokeRect(3, 3, W - 6, H - 6);
+    var pts = [st.start].concat(st.items, [st.finish]); c.strokeStyle = 'rgba(40,30,18,.45)'; c.setLineDash([6, 6]); c.lineWidth = 2; c.beginPath();
+    pts.forEach(function (o, i) { var q = w2s(o.x, o.z); if (i) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); }); c.stroke(); c.setLineDash([]);
+    elemList().reverse().forEach(function (e) {
+      var o = e.r, gate = e.k < -1, half = gate ? 3 : HALF_W, f = fwd(o.a), r = [-f[1] * -1, 0]; var rx = Math.cos(o.a * STEP), rz = -Math.sin(o.a * STEP);
+      var p1 = w2s(o.x - rx * half, o.z - rz * half), p2 = w2s(o.x + rx * half, o.z + rz * half), cc = w2s(o.x, o.z), d = sv(f);
+      var sel = e.k === st.sel, col = gate ? (e.k === -2 ? '#e6a817' : '#3f9a3a') : '#f7f4ea', warn = bad(e.k);
+      c.lineCap = 'round'; c.strokeStyle = '#2a1c0c'; c.lineWidth = (gate ? 7 : 8) + (sel ? 4 : 0); c.beginPath(); c.moveTo(p1[0], p1[1]); c.lineTo(p2[0], p2[1]); c.stroke();
+      c.strokeStyle = warn ? '#e0402e' : col; c.lineWidth = gate ? 4.5 : 5; c.beginPath(); c.moveTo(p1[0], p1[1]); c.lineTo(p2[0], p2[1]); c.stroke();
+      c.strokeStyle = '#fff'; c.fillStyle = '#fff'; c.lineWidth = 6; arrow(c, cc[0], cc[1], d[0], d[1], 4.2 * s, 6);
+      c.strokeStyle = sel ? '#ffd23a' : '#c4271a'; c.fillStyle = c.strokeStyle; c.lineWidth = 3; arrow(c, cc[0], cc[1], d[0], d[1], 4.2 * s, 3);
+      c.fillStyle = '#16100a'; c.font = '700 ' + Math.max(12, Math.min(18, 3.2 * s)) + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      var lp = w2s(o.x - f[0] * 3.6, o.z - f[1] * 3.6); c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,.85)'; var lab = e.k === -2 ? 'L' : e.k === -3 ? 'M' : String(e.k + 1); c.strokeText(lab, lp[0], lp[1]); c.fillText(lab, lp[0], lp[1]);
+    });
+  }
+  function pos(e) { var r = cv.getBoundingClientRect(); return s2w(e.clientX - r.left, e.clientY - r.top); }
+  function clampPos(w) { return { x: Math.round(clamp(w.x, -ARENA.hw + 4, ARENA.hw - 4)), z: Math.round(clamp(w.z, -ARENA.hl + 4, ARENA.hl - 4)) }; }
+  function hit(w) { var best = -1, bd = 3.4; elemList().forEach(function (e) { var d = Math.hypot(e.r.x - w.x, e.r.z - w.z); if (d < bd) { bd = d; best = e.k; } }); return best; }
+  function dirTo(prev, p) { var t = Math.atan2(-(p.x - prev.x), -(p.z - prev.z)); return ((Math.round(t / STEP) % 12) + 12) % 12; }
+  cv.addEventListener('pointerdown', function (e) {
+    e.preventDefault(); var w = pos(e), k = hit(w);
+    if (k !== -1) { st.sel = k; st.add = null; var r = ref(k); st.drag = { id: e.pointerId, k: k, ox: r.x - w.x, oz: r.z - w.z, moved: false }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} msg(''); }
+    else if (st.add) {
+      if (st.items.length >= MAXN) { msg('Enintään ' + MAXN + ' estettä.'); }
+      else {
+        var q = clampPos(w), prev = st.items.length ? st.items[st.items.length - 1] : st.start, it = { t: st.add, x: q.x, z: q.z, a: dirTo(prev, q) };
+        st.items.push(it); st.sel = st.items.length - 1;
+        if (bad(st.sel)) { st.items.pop(); st.sel = -1; msg('Liian lähellä toista estettä tai porttia.'); } else { st.add = null; msg(''); }
+      }
+    } else { st.sel = -1; msg(''); }
+    info(); draw();
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (!st.drag || e.pointerId !== st.drag.id) return; e.preventDefault();
+    var w = pos(e), q = clampPos({ x: w.x + st.drag.ox, z: w.z + st.drag.oz }), r = ref(st.drag.k), ox = r.x, oz = r.z; r.x = q.x; r.z = q.z;
+    if (bad(st.drag.k)) { r.x = ox; r.z = oz; } draw();
+  });
+  function endDrag(e) { if (st.drag && e.pointerId === st.drag.id) { st.drag = null; info(); draw(); } }
+  cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+  TYPES.forEach(function (t) { var b = document.createElement('button'); b.type = 'button'; b.dataset.v = t[0]; b.textContent = t[1]; b.addEventListener('click', function () { st.add = st.add === t[0] ? null : t[0]; if (st.add) st.sel = -1; info(); draw(); }); $('bpal').appendChild(b); });
+  function rot(d) { var r = ref(st.sel); if (!r) return; r.a = ((r.a + d) % 12 + 12) % 12; info(); draw(); }
+  $('brotl').addEventListener('click', function () { rot(1); }); $('brotr').addEventListener('click', function () { rot(-1); });
+  $('bprev').addEventListener('click', function () { var i = st.sel; if (i > 0) { var t = st.items[i]; st.items[i] = st.items[i - 1]; st.items[i - 1] = t; st.sel = i - 1; info(); draw(); } });
+  $('bnext').addEventListener('click', function () { var i = st.sel; if (i >= 0 && i < st.items.length - 1) { var t = st.items[i]; st.items[i] = st.items[i + 1]; st.items[i + 1] = t; st.sel = i + 1; info(); draw(); } });
+  $('bdel').addEventListener('click', function () { if (st.sel >= 0) { st.items.splice(st.sel, 1); st.sel = -1; info(); draw(); } });
+  armBtn($('bclear'), 'Tyhjennä rata', 'Varmista tyhjennys', function () { st.items = []; st.sel = -1; msg('Rata tyhjennetty.'); info(); draw(); });
+  function layoutOf(c) { return JSON.stringify([c.start, c.finish, c.items]); }
+  function save(asCopy) {
+    if (st.items.length < 2) { msg('Lisää vähintään 2 estettä.'); return null; }
+    if (elemList().some(function (e) { return bad(e.k); })) { msg('Korjaa punaisella näkyvät kohdat: liian lähellä toisiaan.'); return null; }
+    var id = asCopy || !st.id ? null : st.id, name = $('cname').value.replace(/\s+/g, ' ').trim().slice(0, 24) || ('Oma rata ' + (COURSES.length + 1));
+    if (!id && COURSES.length >= 20) { msg('Tallennettuja ratoja enintään 20. Poista jokin ensin.'); return null; }
+    if (!id) id = 'c' + Date.now().toString(36);
+    var data = { id: id, name: name, start: { x: st.start.x, z: st.start.z, a: st.start.a }, finish: { x: st.finish.x, z: st.finish.z, a: st.finish.a }, items: st.items.map(function (i) { return { t: i.t, x: i.x, z: i.z, a: i.a }; }) };
+    var old = findCourse(id);
+    if (old) { if (layoutOf(old) !== layoutOf(data)) { delete TIMES['arena-' + id]; saveTimes(); } COURSES[COURSES.indexOf(old)] = data; } else COURSES.push(data);
+    saveCourses(); st.id = id; LOOK.acourse = id; LOOK.venue = 'arena'; saveLook(); refreshCourseMenu(); syncVenue(); msg('Rata "' + name + '" tallennettu.'); return data;
+  }
+  $('bsave').addEventListener('click', function () { if (save(false) && G.ready) { setVenue('arena'); } });
+  $('bsavec').addEventListener('click', function () { if (save(true) && G.ready) { setVenue('arena'); } });
+  $('bride').addEventListener('click', function () {
+    if (!save(false)) return; $('builder').hidden = true; audioInit(); $('start').hidden = true; resetRide(); resize();
+  });
+  $('bback').addEventListener('click', function () { $('builder').hidden = true; $('start').hidden = false; if (G.ready) { setVenue(LOOK.venue); if (G.state === 'idle') placeIdle(); } });
+  function open(c) {
+    if (c) { st.id = c.id; st.items = c.items.map(function (i) { return { t: i.t, x: i.x, z: i.z, a: i.a }; }); st.start = { x: c.start.x, z: c.start.z, a: c.start.a }; st.finish = { x: c.finish.x, z: c.finish.z, a: c.finish.a }; $('cname').value = c.name; }
+    else { st.id = null; st.items = []; st.start = { x: 0, z: 40, a: 0 }; st.finish = { x: 14, z: 34, a: 0 }; $('cname').value = ''; }
+    st.sel = -1; st.add = null; st.drag = null; msg(''); $('start').hidden = true; $('builder').hidden = false; layout(); info(); draw();
+  }
+  addEventListener('resize', function () { if (!$('builder').hidden) layout(); });
+  $('b-new').addEventListener('click', function () { open(null); });
+  $('b-edit').addEventListener('click', function () { var c = findCourse(LOOK.acourse); if (c && validCourse(c)) open(c); });
+  return { open: open, st: st, layout: layout };
+})();
+
+/* ---------- records panel ---------- */
+(function () {
+  function keys() { var k = ['trail-short', 'trail-long', 'arena-classic']; COURSES.forEach(function (c) { k.push('arena-' + c.id); }); return k; }
+  function show() { fillTable($('rtable'), $('rsel').value, -1); }
+  function open() {
+    var sel = $('rsel'); sel.textContent = ''; keys().forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = courseLabel(k) + ' (' + ((TIMES[k] || []).length) + ')'; sel.appendChild(o); });
+    var cur = courseKey(); sel.value = keys().indexOf(cur) >= 0 ? cur : 'trail-short'; show(); $('records').hidden = false;
+  }
+  $('b-rec').addEventListener('click', open);
+  $('rsel').addEventListener('change', show);
+  $('rclose').addEventListener('click', function () { $('records').hidden = true; });
+  armBtn($('rclear'), 'Tyhjennä tämän radan lista', 'Varmista tyhjennys', function () { delete TIMES[$('rsel').value]; saveTimes(); open(); });
+  armBtn($('rclearall'), 'Tyhjennä kaikki', 'Varmista: poistaa kaikki', function () { TIMES = {}; saveTimes(); open(); });
+})();
+
 $('other').addEventListener('click', function () {
   if (LOOK.venue === 'trail' && LOOK.course === 'short') LOOK.course = 'long';
   else if (LOOK.venue === 'trail') LOOK.venue = 'arena';
@@ -1413,7 +1707,7 @@ function frame(now) {
     await buildWorld();
     applyLook(); setVenue(LOOK.venue); placeIdle(); G.ready = true; G.state = 'idle'; resize();
     var btn = $('go'); btn.disabled = false; btn.textContent = 'Aloita ratsastus';
-    window.__horse = { look: look, P: P, horseName: horseName, world: world, pathDist: pathDist, H: H, G: G, input: input, get obstacles() { return obstacles; }, gates: gates, ARENA: ARENA, setVenue: setVenue, groundH: groundH, renderer: renderer, scene: scene, camera: camera, tryJump: tryJump };
+    window.__horse = { showEnd: showEnd, endRun: endRun, BLD: BLD, COURSES: function () { return COURSES; }, TIMES: function () { return TIMES; }, ARENA2: ARENA, gates: gates, look: look, P: P, horseName: horseName, world: world, pathDist: pathDist, H: H, G: G, input: input, get obstacles() { return obstacles; }, gates: gates, ARENA: ARENA, setVenue: setVenue, groundH: groundH, renderer: renderer, scene: scene, camera: camera, tryJump: tryJump };
     requestAnimationFrame(frame);
   } catch (err) {
     console.error(err); $('go').textContent = 'Lataus epäonnistui'; $('loadnote').textContent = String(err && err.message || err);

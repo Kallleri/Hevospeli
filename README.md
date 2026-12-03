@@ -3,7 +3,8 @@
 Ensimmäisen persoonan ratsastuspeli puhelimelle (Three.js / WebGL). Kaksi kenttää:
 
 - **Maasto**: metsäpolku, kivet ja puut (törmäys pysäyttää hevosen, uralta poistuminen hidastaa) sekä esteitä.
-- **Maneesi**: oikea esterata virhepisteineen, kieltoineen ja hylkäyksineen. Peruuttaminen onnistuu.
+- **Maneesi**: oikea esterata virhepisteineen, kieltoineen ja hylkäyksineen. Peruuttaminen onnistuu. Radan voi myös rakentaa itse ylhäältä katsottavassa karttanäkymässä (esteet 30° välein, ylityssuunta nuolella) ja tallentaa.
+- **Ennätykset**: jokaisen radan top 5 tallentuu laitteelle (aika, virheet, hevosen nimi). Lista voidaan tyhjentää.
 
 Ohjaus: vasen peukalo ohjaa ja säätää vauhtia, oikea nappi hyppää. Tietokoneella nuolet/WASD ja välilyönti.
 
