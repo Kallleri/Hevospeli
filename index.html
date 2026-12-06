@@ -82,7 +82,7 @@ body { font: 600 15px/1.3 var(--body); touch-action: none; user-select: none; -w
 .srow .ss { font-size: 12.5px; font-weight: 700; color: var(--hay); text-align: right; white-space: nowrap; }
 .srow button { margin-top: 4px; border: 0; border-radius: 9px; background: var(--hay); color: var(--hay-ink); font: 700 13px var(--body); padding: 6px 12px; cursor: pointer; }
 .srow button[disabled] { background: rgba(255,255,255,.18); color: var(--muted); cursor: default; }
-.hrow { display: grid; grid-template-columns: 78px 1fr 52px; gap: 6px; align-items: center; font-size: 12px; margin-top: 3px; }
+.hrow { display: grid; grid-template-columns: 78px 1fr 58px; gap: 6px; align-items: center; font-size: 12px; margin-top: 3px; }
 .hrow span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
 .bar { height: 6px; background: rgba(255,255,255,.16); border-radius: 3px; overflow: hidden; display: block; }
 .bar i { display: block; height: 100%; background: var(--hay); }
@@ -189,7 +189,7 @@ select.nameinp option { color: #101a0e; }
     <div class="opt"><span class="optk">Ratsu</span><div class="sw" id="sw-coat" role="group" aria-label="Ratsun väri"><button type="button" data-v="rusakko" title="Rusakko" aria-label="Rusakko" style="background:#a45a2a"></button><button type="button" data-v="ruunikko" title="Ruunikko" aria-label="Ruunikko" style="background:#6e3d20"></button><button type="button" data-v="harmaa" title="Harmaa" aria-label="Harmaa" style="background:#b9bcc0"></button><button type="button" data-v="musta" title="Musta" aria-label="Musta" style="background:#2b2624"></button><button type="button" data-v="kimo" title="Kimo" aria-label="Kimo" style="background:#d6a95e"></button></div></div>
     <div class="opt" id="opt-acourse" hidden><span class="optk">Esterata</span><div><select class="nameinp" id="sel-acourse" aria-label="Esterata"></select><div class="btnrow"><button type="button" id="b-new">Rakenna uusi</button><button type="button" id="b-edit">Muokkaa</button><button type="button" id="b-del">Poista</button></div></div></div>
     <div class="opt"><span class="optk">Nimi</span><div><input class="nameinp" id="horsename" type="text" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Ratsun nimi"><p class="pers" id="pers"></p><div id="hdev"></div></div></div>
-    <div class="opt"><span class="optk">Merkki</span><div class="seg" id="seg-mark"><button type="button" data-v="tahti">Tähti</button><button type="button" data-v="vana">Vana</button><button type="button" data-v="ei">Ei merkkiä</button></div></div>
+    <div class="opt"><span class="optk">Merkki</span><div class="seg" id="seg-mark"><button type="button" data-v="tahti">Tähti</button><button type="button" data-v="lasi">Läsi</button><button type="button" data-v="ei">Ei merkkiä</button></div></div>
     <p class="note" id="rules" hidden>Esterata: ratsasta lähtöviivan yli ja ota esteet numerojärjestyksessä (4A ja 4B ovat sarja). Pudonnut rima, ensimmäinen kieltäytyminen ja sivuvarsi antavat 4 virhepistettä. Toinen kieltäytyminen tai väärä rata hylkää. Sallitun ajan yli menevä jokainen alkava sekunti on 1 piste.</p>
     <button class="cta ghost" id="b-ser" type="button">Kisasarja</button>
     <button class="cta ghost" id="b-rec" type="button">Ennätykset</button>
@@ -729,7 +729,7 @@ try { NAMES = JSON.parse(localStorage.getItem('hevospeli.names') || '{}') || {};
 function horseName(c) { var n = NAMES[c || LOOK.coat]; return (typeof n === 'string' && n.trim()) ? n.trim().slice(0, 14) : PERS[c || LOOK.coat].name; }
 var look = { yaw: 0, pitch: 0, drag: false };
 var LOOK = { coat: 'rusakko', mark: 'tahti', course: 'short', venue: 'trail', acourse: 'classic' };
-try { var sv = JSON.parse(localStorage.getItem('hevospeli.look') || 'null'); if (sv) { if (COATS[sv.coat]) LOOK.coat = sv.coat; if (['tahti', 'vana', 'ei'].indexOf(sv.mark) >= 0) LOOK.mark = sv.mark; if (['long', 'pilvi', 'sumu', 'sade', 'ilta'].indexOf(sv.course) >= 0) LOOK.course = sv.course; if (sv.venue === 'arena') LOOK.venue = 'arena'; if (typeof sv.acourse === 'string') LOOK.acourse = sv.acourse; } } catch (e) {}
+try { var sv = JSON.parse(localStorage.getItem('hevospeli.look') || 'null'); if (sv) { if (COATS[sv.coat]) LOOK.coat = sv.coat; if (sv.mark === 'vana') sv.mark = 'lasi'; if (['tahti', 'lasi', 'ei'].indexOf(sv.mark) >= 0) LOOK.mark = sv.mark; if (['long', 'pilvi', 'sumu', 'sade', 'ilta'].indexOf(sv.course) >= 0) LOOK.course = sv.course; if (sv.venue === 'arena') LOOK.venue = 'arena'; if (typeof sv.acourse === 'string') LOOK.acourse = sv.acourse; } } catch (e) {}
 function coatCanvasTex(hex, mark, isHead) {
   var c = document.createElement('canvas'); c.width = 256; c.height = 256; var g = c.getContext('2d');
   g.fillStyle = hex; g.fillRect(0, 0, 256, 256);
@@ -739,7 +739,7 @@ function coatCanvasTex(hex, mark, isHead) {
     for (var k = 0; k < 4; k++) {
       g.globalAlpha = k === 0 ? .35 : .65; var grow = (3 - k) * 1.6;
       if (mark === 'tahti') { g.beginPath(); g.ellipse(64, 256 * (1 - .3), 7 + grow, 11 + grow, 0, 0, TAU); g.fill(); }
-      else { g.fillRect(64 - 7 - grow, 256 * (1 - .96), 14 + grow * 2, 256 * (.96 - .2)); }
+      else { var w1 = 12 + grow, w2 = 18 + grow, w3 = 13 + grow; g.beginPath(); g.moveTo(64 - w1, 10); g.lineTo(64 + w1, 10); g.lineTo(64 + w2, 110); g.lineTo(64 + w3, 205); g.lineTo(64 - w3, 205); g.lineTo(64 - w2, 110); g.closePath(); g.fill(); }
     }
     g.globalAlpha = 1;
   }
@@ -1670,8 +1670,9 @@ function renderHorseDev() {
   var tr = document.createElement('div'); tr.className = 'htrait'; tr.textContent = 'Luonne: ' + pc.trait + ' · taso ' + L + (L >= 10 ? ' (huipputaso)' : ''); el.appendChild(tr);
   row('XP', L >= 10 ? 'max' : (h.xp - lo) + '/' + (hi - lo), L >= 10 ? 100 : (h.xp - lo) / (hi - lo) * 100);
   row('Luottamus', Math.round(h.trust) + ' %', h.trust);
-  function sc(v) { return (v - .75) / .6 * 100; }
-  row('Nopeus', Math.round(pc.speed * 100) + ' %', sc(pc.speed)); row('Ketteryys', Math.round(pc.turn * 100) + ' %', sc(pc.turn)); row('Kiihtyvyys', Math.round(pc.acc * 100) + ' %', sc(pc.acc)); row('Hyppy', Math.round(pc.jump * 100) + ' %', sc(pc.jump));
+  function sc(v) { return clamp((v - .6) / .8 * 100, 0, 100); }
+  function pt(v) { return (sc(v) / 10).toFixed(1).replace('.', ',') + '/10'; }
+  row('Nopeus', pt(pc.speed), sc(pc.speed)); row('Ketteryys', pt(pc.turn), sc(pc.turn)); row('Kiihtyvyys', pt(pc.acc), sc(pc.acc)); row('Hyppy', pt(pc.jump), sc(pc.jump));
 }
 function syncHorseUi() {
   renderHorseDev();
