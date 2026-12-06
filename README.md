@@ -4,6 +4,9 @@ Ensimmäisen persoonan ratsastuspeli puhelimelle (Three.js / WebGL). Kaksi kentt
 
 - **Maasto**: metsäpolku, kivet ja puut (törmäys pysäyttää hevosen, uralta poistuminen hidastaa) sekä esteitä.
 - **Maneesi**: oikea esterata virhepisteineen, kieltoineen ja hylkäyksineen. Peruuttaminen onnistuu. Radan voi myös rakentaa itse ylhäältä katsottavassa karttanäkymässä (esteet 30° välein, ylityssuunta nuolella) ja tallentaa.
+- **Kisasarja**: kahdeksan luokkaa (maneesi ja maasto, helposta mestaruusfinaaliin). Seuraava luokka avautuu, kun sijoitut edellisessä 1–4 kahdeksasta. Kilpailijat ovat samat joka kerta.
+- **Säät ja valmiit radat**: maastoradat selkeässä, pilvisessä, sumuisessa, sateisessa ja iltavalossa. Maneesissa neljä valmista vaikeustasoa (70–115 cm) sekä klassinen rata.
+- **Hevoset**: jokaisella on luonne (säikky, itsepäinen, laiska, innokas, leikkisä), taso, XP ja luottamus. Hevonen kehittyy ratsastamalla, ja luottamus vähentää luonteen haitallisia tapahtumia.
 - **Ennätykset**: jokaisen radan top 5 tallentuu laitteelle (aika, virheet, hevosen nimi). Lista voidaan tyhjentää.
 
 Ohjaus: vasen peukalo ohjaa ja säätää vauhtia, oikea nappi hyppää. Tietokoneella nuolet/WASD ja välilyönti.

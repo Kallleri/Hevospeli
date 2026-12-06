@@ -1,6 +1,6 @@
 /* Välimuisti: peli toimii ilman verkkoa ensimmäisen latauksen jälkeen.
    Kasvata VERSION aina, kun muutat tiedostoja, niin testaajat saavat uuden version. */
-var VERSION = 'hevospeli-v8';
+var VERSION = 'hevospeli-v9';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'vendor/three.min.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 
